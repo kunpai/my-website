@@ -24,6 +24,10 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          # Build from the latest main, not the triggering commit, so a queued
+          # run already includes the previous run's bot commit.
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -66,11 +70,23 @@ jobs:
           if ! git diff --cached --exit-code; then
             git commit -m "chore: auto-regenerate resumes and LLM docs from JSON sources [skip ci]"
             # main may have moved since checkout; rebase the bot commit on top and retry.
+            # The commit only touches generated files, so on a conflict keep the
+            # freshly generated version (-X theirs = the commit being replayed).
+            # If a newer JSON push caused the move, its own queued run rebuilds.
+            pushed=false
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
+              if git pull --rebase -X theirs origin main && git push; then
+                pushed=true
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
               echo "Push attempt $attempt failed; retrying..."
               sleep 5
             done
+            if [ "$pushed" != true ]; then
+              echo "::error::Could not push the regenerated resumes after 3 attempts."
+              exit 1
+            fi
           else
             echo "No changes to the compiled resumes or LLM docs."
           fi
