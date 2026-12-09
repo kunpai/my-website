@@ -378,7 +378,7 @@ Upstreamed into gem5 v23.0 and became the basis of the official gem5 Resources w
 - **[Aug 2024]** **Poster & Presentation**, [ModSim 2024](https://arch.cs.ucdavis.edu/assets/papers/modsim2024-potentialhighfreq-presentation.pdf), Seattle, WA.
 
 ## Teaching Experience
-- **Teaching Assistant, ECS 132**, University of California, Davis (June 2023 – December 2023)
+- **Teaching Assistant, ECS 132**, University of California, Davis (September 2023 – December 2023)
   Assisted 180 students in understanding course material and assignments, conducted weekly office hours, and gave and graded assignments for senior-level Probability & Statistical modeling class.
 
 ## Awards & Honors
