@@ -202,6 +202,9 @@ export default function Topbar() {
                                         <NavDropdown.Item href="/games/volt-arena" as={Link} onClick={() => setShow(false)}>
                                             Volt Arena
                                         </NavDropdown.Item>
+                                        <NavDropdown.Item href="/games/turf-war" as={Link} onClick={() => setShow(false)}>
+                                            Turf War
+                                        </NavDropdown.Item>
                                     </NavDropdown>
                                 )}
                                 {features.contact !== false && (
