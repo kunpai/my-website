@@ -1,0 +1,33 @@
+name: Validate Site Data
+
+# Fails fast when a JSON edit would break the site or the resume build:
+# invalid JSON, missing publication fields, bad URLs, or equal_contribution
+# names that do not match the author list.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/jsons/**'
+      - 'scripts/validate_publications.js'
+  pull_request:
+    paths:
+      - 'public/jsons/**'
+      - 'scripts/validate_publications.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate JSON data
+        run: node scripts/validate_publications.js

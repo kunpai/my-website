@@ -1,0 +1,55 @@
+name: Weekly Publication Watch
+
+# Looks for preprints on the site that have since been published (Crossref /
+# arXiv journal ref) and for arXiv papers by the site owner that are missing
+# from publications.json. Keeps a single issue up to date; never edits files.
+on:
+  schedule:
+    - cron: '0 15 * * 3'  # Wednesdays 15:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: arxiv-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check arXiv and Crossref
+        run: python3 scripts/check_arxiv.py report.md
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Publication updates found by weekly watch
+        run: |
+          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
+                  --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ -s report.md ]; then
+            {
+              echo "The weekly publication watch found something to update in \`public/jsons/publications.json\`."
+              echo "This issue updates itself each week and closes when nothing is left."
+              echo
+              cat report.md
+            } > issue.md
+            if [ -n "$num" ]; then
+              gh issue edit "$num" --body-file issue.md
+            else
+              gh issue create --title "$TITLE" --body-file issue.md
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "Nothing left to update as of $(date -u +%F). Closing."
+          else
+            echo "Nothing to report."
+          fi

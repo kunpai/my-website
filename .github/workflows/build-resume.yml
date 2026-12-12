@@ -28,6 +28,9 @@ jobs:
           # Build from the latest main, not the triggering commit, so a queued
           # run already includes the previous run's bot commit.
           ref: main
+          # Full history, so generate_resumes.py can pin the PDF timestamp to the
+          # last commit that touched the resume inputs (reproducible output).
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5

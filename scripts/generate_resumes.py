@@ -438,6 +438,28 @@ def generate_service_section(services):
     lines.append(r"}")
     return "\n".join(lines)
 
+def reproducible_env():
+    """Environment that makes pdflatex output byte-identical for identical input.
+
+    pdfTeX stamps the build time into /CreationDate, /ModDate and /ID, so every
+    rebuild produced a "changed" PDF. Pinning them to the last commit that touched
+    the resume inputs means the bot only commits when the resume really changes.
+    """
+    env = os.environ.copy()
+    if "SOURCE_DATE_EPOCH" not in env:
+        try:
+            out = subprocess.run(
+                ["git", "log", "-1", "--format=%ct", "--",
+                 "public/jsons", "scripts", "website.config.json"],
+                cwd=ROOT_DIR, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                text=True, check=True,
+            ).stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            out = ""
+        env["SOURCE_DATE_EPOCH"] = out or "0"
+    env["FORCE_SOURCE_DATE"] = "1"
+    return env
+
 def compile_pdf(tex_path, output_pdf_name):
     # Runs pdflatex or latexmk on the generated tex file and copies the output PDF
     basename = os.path.basename(tex_path)
@@ -448,7 +470,8 @@ def compile_pdf(tex_path, output_pdf_name):
     # Try using pdflatex (supported widely)
     cmd = ["pdflatex", "-interaction=nonstopmode", "-output-directory", LATEX_SRC_DIR, tex_path]
     try:
-        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+        result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True,
+                                env=reproducible_env())
         print(f"Successfully compiled {basename} to PDF.")
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"Failed to compile with pdflatex: {e}")
