@@ -32,7 +32,8 @@ function cleanText(text) {
 function formatAuthors(pub) {
     const equal = pub.equal_contribution || [];
     const authors = (pub.authors || []).map((a) => (equal.includes(a) ? `${a}*` : a)).join(', ');
-    return equal.length > 0 ? `${authors} (* denotes equal contribution)` : authors;
+    const count = pub.total_authors > (pub.authors || []).length ? ` (${pub.total_authors} authors)` : '';
+    return equal.length > 0 ? `${authors}${count} (* denotes equal contribution)` : `${authors}${count}`;
 }
 
 function eduDetails(description) {
@@ -272,7 +273,7 @@ function generateLlmsFullTxt() {
 
     // Publications
     lines.push('## Publications & Pre-prints');
-    for (const pub of publications) {
+    for (const pub of publications.filter((p) => p.show_on_website !== false)) {
         lines.push(`### ${cleanText(pub.title)}`);
         lines.push(`- **Authors**: ${formatAuthors(pub)}`);
         if (pub.conference) lines.push(`- **Venue**: ${pub.conference}`);

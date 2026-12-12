@@ -281,11 +281,12 @@ function ResearchGraph({ activeFilter, onSelectFilter }) {
     );
 }
 
-const PREFERRED_TYPE_ORDER = ["All", "conference", "workshop", "preprint", "poster"];
+const PREFERRED_TYPE_ORDER = ["All", "conference", "journal", "workshop", "preprint", "poster"];
 
 const TYPE_LABELS = {
     "All": "All",
     "conference": "Papers",
+    "journal": "Journals",
     "workshop": "Workshops",
     "preprint": "Preprints",
     "poster": "Posters",
@@ -294,6 +295,7 @@ const TYPE_LABELS = {
 const TYPE_TO_HASH = {
     "All": "all",
     "conference": "papers",
+    "journal": "journals",
     "workshop": "workshops",
     "preprint": "preprints",
     "poster": "posters",
@@ -305,6 +307,8 @@ const HASH_TO_TYPE = {
     "paper": "conference",
     "conference": "conference",
     "conferences": "conference",
+    "journals": "journal",
+    "journal": "journal",
     "workshops": "workshop",
     "workshop": "workshop",
     "preprints": "preprint",
@@ -524,6 +528,8 @@ export default function Publication({ searchQuery, hideGraph = false, defaultTyp
             <div id="papers" className="pub-hash-anchor" />
             <div id="conference" className="pub-hash-anchor" />
             <div id="conferences" className="pub-hash-anchor" />
+            <div id="journals" className="pub-hash-anchor" />
+            <div id="journal" className="pub-hash-anchor" />
             <div id="workshops" className="pub-hash-anchor" />
             <div id="workshop" className="pub-hash-anchor" />
             <div id="preprints" className="pub-hash-anchor" />
@@ -716,6 +722,9 @@ function PublicationTile({ publication, name }) {
                                     );
                                 })
                             }
+                            {publication.total_authors > publication.authors.length
+                                ? ` (${publication.total_authors.toLocaleString("en-US")} authors)`
+                                : ""}
                         </span>
                     </i>
                 </Row>

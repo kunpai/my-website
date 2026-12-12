@@ -138,6 +138,34 @@
         "show_in_resume_short": false
     },
     {
+        "title": "A Benchmark of Expert-Level Academic Questions to Assess AI Capabilities (Humanity's Last Exam)",
+        "authors": [
+            "Long Phan",
+            "Alice Gatti",
+            "Nathaniel Li",
+            "…",
+            "Kunal Pai",
+            "…"
+        ],
+        "total_authors": 1103,
+        "type": "journal",
+        "conference": "Nature, vol. 649, pp. 1139–1146, 2026",
+        "description": "Humanity's Last Exam (HLE) is a benchmark of expert-written, closed-ended questions spanning mathematics, the sciences and the humanities, built because frontier LLMs now saturate earlier benchmarks. State-of-the-art models score low on HLE and are poorly calibrated about their own answers. Contributed questions as part of the HLE contributor consortium.",
+        "tags": [
+            "Large Language Models (LLMs)",
+            "Benchmarks"
+        ],
+        "links": {
+            "View Publication": "https://doi.org/10.1038/s41586-025-09962-4",
+            "View Pre-Print": "https://arxiv.org/abs/2501.14249",
+            "View Project Page": "https://lastexam.ai"
+        },
+        "bibtex": "@article{phan2026benchmark,\n  title={A benchmark of expert-level academic questions to assess {AI} capabilities},\n  author={Phan, Long and Gatti, Alice and Li, Nathaniel and others},\n  journal={Nature},\n  volume={649},\n  number={8099},\n  pages={1139--1146},\n  year={2026},\n  doi={10.1038/s41586-025-09962-4}\n}",
+        "show_on_website": false,
+        "show_in_resume": false,
+        "show_in_resume_short": false
+    },
+    {
         "title": "Implications of Full-System Modeling for Superconducting Architectures",
         "authors": [
             "Kunal Pai",
