@@ -4,11 +4,12 @@
 Reports two things as Markdown (for a GitHub issue):
   1. Entries still marked "preprint" that Crossref (or the arXiv journal
      reference) lists as published in a proceedings or journal.
-  2. arXiv papers by the site owner that are not on the site yet.
+  2. Papers by the site owner that are not on the site yet: on arXiv, or
+     published with a DOI (journals, IEEE/ACM proceedings) via Crossref.
 
 Writes the report to the path given as argv[1] (empty file = nothing to report).
 To silence an unrelated paper (e.g. another author with the same name), add its
-arXiv id to scripts/arxiv_ignore.txt.
+arXiv id or DOI to scripts/arxiv_ignore.txt.
 """
 import json
 import logging
@@ -20,6 +21,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Dict, List, Set
+
+import crossref_search
 
 logger = logging.getLogger(__name__)
 
@@ -146,8 +149,8 @@ def check_new_papers(pubs: List[dict], ignored: Set[str]) -> List[dict]:
             continue
         if not any(a in names for a in authors):
             continue  # the API's author search is fuzzy; require an exact name match
-        papers.append({"id": aid, "title": title, "authors": authors,
-                       "abstract": text(entry, "a:summary"), "byline": short_authors(authors, names)})
+        papers.append({"source": "arxiv", "id": aid, "url": f"https://arxiv.org/abs/{aid}", "title": title,
+                       "authors": authors, "abstract": text(entry, "a:summary")})
     return papers
 
 
@@ -169,18 +172,21 @@ def main() -> int:
     pubs = json.loads(PUBS_PATH.read_text())
     ignored = set()
     if IGNORE_PATH.exists():
-        ignored = {m.group(1) for m in ARXIV_ID.finditer(IGNORE_PATH.read_text())}
+        ignore_text = IGNORE_PATH.read_text()
+        ignored = {m.group(1) for m in ARXIV_ID.finditer(ignore_text)} | crossref_search.dois_in(ignore_text)
 
     sections = []
     published = check_published(pubs)
     if published:
         sections.append("### Preprints that look published\nUpdate `type`, `conference` and the links in `publications.json`.\n\n" + "\n".join(published))
-    new = check_new_papers(pubs, ignored)
+    names = owner_names(pubs)
+    new = crossref_search.merge(crossref_search.find_new_papers(pubs, names, ignored),
+                                check_new_papers(pubs, ignored))
     if drafts_path:
         drafts_path.write_text(json.dumps(new, indent=2, ensure_ascii=False))
     elif new:
-        lines = [f"- **{p['title']}** ([{p['id']}](https://arxiv.org/abs/{p['id']})), {p['byline']}" for p in new]
-        sections.append("### arXiv papers not on the site\nAdd them to `publications.json`, or list the id in `scripts/arxiv_ignore.txt` if they are not yours.\n\n" + "\n".join(lines))
+        lines = [f"- **{p['title']}** ([{p['id']}]({p['url']})), {short_authors(p['authors'], names)}" for p in new]
+        sections.append("### Papers not on the site\nAdd them to `publications.json`, or list the arXiv id or DOI in `scripts/arxiv_ignore.txt` if they are not yours.\n\n" + "\n".join(lines))
 
     report = "\n\n".join(sections)
     logger.info(report or "Nothing to report.")

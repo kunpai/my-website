@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build draft publications.json entries for arXiv papers missing from the site.
+"""Build draft publications.json entries for papers missing from the site.
 
 Used by the weekly publication watch:
     python3 scripts/draft_publication.py drafts.json pr_body.md
@@ -69,38 +69,84 @@ def first_sentences(abstract: str, n: int = 2) -> str:
     return " ".join(sentences[:n])
 
 
+def fetch_bibtex(url: str, accept: str = "") -> str:
+    """BibTeX from arXiv's endpoint, or from doi.org via content negotiation."""
+    headers = dict(UA, **({"Accept": accept} if accept else {}))
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = resp.read().decode("utf-8").strip()
+    time.sleep(1)
+    return data
+
+
 def build_entry(paper: Dict) -> Tuple[Dict, List[str]]:
-    """A publications.json entry for one arXiv paper, plus notes for the reviewer."""
-    aid, notes = paper["id"], []
+    """A publications.json entry for one new paper, plus notes for the reviewer.
+
+    paper comes from check_arxiv.py: source "arxiv" (a preprint) or "crossref"
+    (published with a DOI, optionally with an "arxiv_id" twin).
+    """
+    notes: List[str] = []
+    published = paper.get("source") == "crossref"
+    aid = paper.get("arxiv_id") if published else paper["id"]
+    links: Dict[str, str] = {}
+    if published:
+        links["View Publication"] = paper["url"]
+    if aid:
+        links["View Pre-Print"] = f"https://arxiv.org/abs/{aid}"
+
+    if published:
+        venue = paper.get("venue") or "TODO venue"
+        if paper.get("crossref_type") == "journal-article":
+            kind = "journal"
+        elif "workshop" in venue.lower():
+            kind = "workshop"
+        else:
+            kind = "conference"
+        if kind == "conference":
+            notes.append(f'type set to "conference"; change it to "workshop" if {venue} is a workshop')
+    else:
+        kind, venue = "preprint", "arXiv preprint"
+
     entry = {
         "title": paper["title"],
         "authors": paper["authors"],
-        "type": "preprint",
-        "conference": "arXiv preprint",
-        "description": first_sentences(paper["abstract"]),
+        "type": kind,
+        "conference": venue,
+        "description": first_sentences(paper.get("abstract", "")),
         "tags": [],
-        "links": {"View Pre-Print": f"https://arxiv.org/abs/{aid}"},
+        "links": links,
         "show_on_website": True,
         "show_in_resume": False,
         "show_in_resume_short": False,
     }
+
     try:
-        entry["bibtex"] = http_get(f"https://arxiv.org/bibtex/{aid}").decode("utf-8").strip()
+        if published:
+            entry["bibtex"] = fetch_bibtex(paper["url"], accept="application/x-bibtex")
+        else:
+            entry["bibtex"] = http_get(f"https://arxiv.org/bibtex/{aid}").decode("utf-8").strip()
     except OSError as e:
         notes.append(f"could not fetch BibTeX ({e}); add it by hand")
 
-    try:
-        marked, has_note = detect_equal_contribution(pdf_first_pages(http_get(f"https://arxiv.org/pdf/{aid}")), paper["authors"])
-    except OSError as e:
-        marked, has_note = [], False
-        notes.append(f"could not fetch the PDF ({e}); check equal contribution by hand")
-    if marked:
-        entry["equal_contribution"] = marked
-        if not has_note:
-            notes.append(f"marked {', '.join(marked)} as equal contribution from the * after their names, "
-                         "but found no \"equal contribution\" footnote; please confirm")
+    if aid:
+        try:
+            pdf = http_get(f"https://arxiv.org/pdf/{aid}")
+            marked, has_note = detect_equal_contribution(pdf_first_pages(pdf), paper["authors"])
+        except OSError as e:
+            marked, has_note = [], False
+            notes.append(f"could not fetch the PDF ({e}); check equal contribution by hand")
+        if marked:
+            entry["equal_contribution"] = marked
+            if not has_note:
+                notes.append(f"marked {', '.join(marked)} as equal contribution from the * after their names, "
+                             "but found no \"equal contribution\" footnote; please confirm")
+    else:
+        notes.append("no arXiv copy, so equal contribution was not checked; look at the paper's author line")
 
-    notes.append("description is the first two sentences of the abstract; rewrite it and add tags")
+    if entry["description"]:
+        notes.append("description is the first two sentences of the abstract; rewrite it and add tags")
+    else:
+        notes.append("no abstract available; write a description and add tags")
     ordered = {k: entry[k] for k in ["title", "authors", "equal_contribution", "type", "conference", "description",
                                      "tags", "links", "bibtex", "show_on_website", "show_in_resume",
                                      "show_in_resume_short"] if k in entry}
@@ -116,15 +162,15 @@ def main() -> int:
 
     raw = PUBS_PATH.read_text()
     pubs = json.loads(raw)
-    body = ["The weekly publication watch found arXiv papers by you that are not on the site, "
+    body = ["The weekly publication watch found papers by you that are not on the site, "
             "and drafted entries for them at the top of `public/jsons/publications.json`.", "",
             "Before merging: rewrite each description, add tags, and set the venue once it is published. "
-            "If a paper is not yours, close this PR and add its arXiv id to `scripts/arxiv_ignore.txt`.", ""]
+            "If a paper is not yours, close this PR and add its arXiv id or DOI to `scripts/arxiv_ignore.txt`.", ""]
     built = [(paper, *build_entry(paper)) for paper in papers]
-    for _, entry, _ in reversed(built):  # keep arXiv's newest-first order at the top
+    for _, entry, _ in reversed(built):  # keep the found order at the top
         pubs.insert(0, entry)
     for paper, _, notes in built:
-        body.append(f"### {paper['title']} ([{paper['id']}](https://arxiv.org/abs/{paper['id']}))")
+        body.append(f"### {paper['title']} ([{paper['id']}]({paper['url']}))")
         body.extend(f"- {n}" for n in notes)
         body.append("")
 
