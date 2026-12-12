@@ -22,7 +22,7 @@
     "@vercel/analytics": "^1.0.1",
     "bootstrap": "^5.3.0",
     "eslint": "8.43.0",
-    "eslint-config-next": "13.4.6",
+    "eslint-config-next": "16.5.1",
     "fs": "^0.0.1-security",
     "github-markdown-css": "^5.2.0",
     "gsap": "^3.12.2",
