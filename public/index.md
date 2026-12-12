@@ -36,20 +36,20 @@ Previously, at **UC Davis**, I was fortunate to work with [Prof. Jason Lowe-Powe
   Links: [View Publication](https://openreview.net/pdf?id=wOg6YrFgbA) | [View Project Page](https://openreview.net/forum?id=wOg6YrFgbA)
 
 - **VATS: Exploiting Implicit Authority in Error-Path Injection via Systematic Mutation** **[Spotlight]**
-  Authors: Harshil Patel, Kunal Pai
+  Authors: Harshil Patel*, Kunal Pai* (* denotes equal contribution)
   Venue: Second Workshop on Agents in the Wild: Safety, Security, and Beyond, ICML 2026
   Recognition: Spotlight
   Summary: This paper introduces VATS, a framework demonstrating that autonomous agents are highly vulnerable to "error-path injections," where adversarial payloads disguised as tool error messages exploit the Model Context Protocol (MCP) to bypass safety heuristics and triple the success rate of standard indirect prompt injections across major frontier models.
   Links: [View Pre-Print](https://arxiv.org/pdf/2606.07992)
 
 - **Toward Reproducible and Standardized Computer Architecture Simulation with gem5**
-  Authors: Kunal Pai, Harshil Patel, Erin Le, Noah Krim, Mahyar Samani, Bobby R. Bruce, Jason Lowe-Power
+  Authors: Kunal Pai*, Harshil Patel*, Erin Le, Noah Krim, Mahyar Samani, Bobby R. Bruce, Jason Lowe-Power (* denotes equal contribution)
   Venue: IEEE International Symposium on Performance Analysis of Systems and Software (ISPASS) 2026
   Summary: To address the inconsistencies in simulation-based research, this work enhances the gem5 ecosystem by standardizing disk-image creation, introducing a flexible class-based exit event system for better guest-host communication, and implementing native tools like Suites and MultiSim to streamline and stabilize complex multi-workload workflows.
   Links: [View Publication](https://ieeexplore.ieee.org/document/11527308) | [View Pre-Print](https://arxiv.org/abs/2512.13479) | [View Artifact](https://zenodo.org/records/18912932)
 
 - **NAAMSE: Framework for Evolutionary Security Evaluation of Agents**
-  Authors: Kunal Pai, Parth Shah, Harshil Patel
+  Authors: Kunal Pai*, Parth Shah*, Harshil Patel* (* denotes equal contribution)
   Venue: ICLR 2026 Agents in the Wild: Safety, Security, and Beyond Workshop
   Summary: NAAMSE is an evolutionary framework that automates AI agent security testing by using a feedback-driven optimization process to mutate prompts and uncover high-severity vulnerabilities that manual or static benchmarks often miss.
   Links: [View Publication](https://openreview.net/pdf?id=RhoRECtymK) | [View Source](https://github.com/HASHIRU-AI/NAAMSE) | [View Project Page](https://iclr.cc/virtual/2026/10016329)
@@ -61,7 +61,7 @@ Previously, at **UC Davis**, I was fortunate to work with [Prof. Jason Lowe-Powe
   Links: [View Publication](https://doi.org/10.1145/3731599.3769278) | [Slides](https://pmbs-workshop.github.io/past-workshops/pmbs25/talk06.pdf) | [Talk](https://sc25.conference-program.com/presentation/?id=ws_pmbss112&sess=sess198)
 
 - **HASHIRU: Hierarchical Agent System for Hybrid Intelligent Resource Utilization**
-  Authors: Kunal Pai, Parth Shah, Harshil Patel
+  Authors: Kunal Pai*, Parth Shah*, Harshil Patel (* denotes equal contribution)
   Venue: arXiv preprint
   Summary: To support resource-efficient multi-agent reasoning, we introduce HASHIRU, a hierarchical agent system that dynamically instantiates specialized agents under cost and memory constraints. HASHIRU combines hybrid LLM usage, autonomous API/tool creation, and a novel economic model for agent hiring/firing, outperforming larger models like Gemini 2.0 Flash on complex reasoning and safety tasks.
   Links: [View Pre-Print](https://arxiv.org/pdf/2506.04255) | [View Source](https://github.com/HASHIRU-AI/HASHIRU)
@@ -73,7 +73,7 @@ Previously, at **UC Davis**, I was fortunate to work with [Prof. Jason Lowe-Powe
   Links: [View Source](https://github.com/kunpai/codocbench) | [View Publication](https://ieeexplore.ieee.org/document/11025763) | [View Pre-Print](https://arxiv.org/abs/2502.00519)
 
 - **Calibration and Correctness of Language Models for Code**
-  Authors: Claudio Spiess, David Gros, Kunal Suresh Pai, Michael Pradel, Md Rafiqul Islam Rabin, Amin Alipour, Susmit Jha, Premkumar Devanbu, Toufique Ahmed
+  Authors: Claudio Spiess*, David Gros*, Kunal Suresh Pai, Michael Pradel, Md Rafiqul Islam Rabin, Amin Alipour, Susmit Jha, Premkumar Devanbu, Toufique Ahmed (* denotes equal contribution)
   Venue: International Conference on Software Engineering (ICSE) 2025
   Summary: Machine learning models often produce incorrect outputs, making reliable confidence measures essential for determining the trustworthiness of these outputs. This paper introduces a framework to evaluate and improve the calibration of code-generating models, finding that these models are generally poorly calibrated initially but can be improved using methods like Platt scaling, thereby enhancing decision-making in software engineering.
   Links: [View Publication](https://ieeexplore.ieee.org/document/11029728) | [View Pre-Print](https://arxiv.org/pdf/2402.02047)

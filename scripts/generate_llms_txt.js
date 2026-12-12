@@ -29,6 +29,12 @@ function cleanText(text) {
 }
 
 // Education descriptions may be a string or a list of lines; keep them on one line
+function formatAuthors(pub) {
+    const equal = pub.equal_contribution || [];
+    const authors = (pub.authors || []).map((a) => (equal.includes(a) ? `${a}*` : a)).join(', ');
+    return equal.length > 0 ? `${authors} (* denotes equal contribution)` : authors;
+}
+
 function eduDetails(description) {
     return [].concat(description).map(cleanText).join('; ');
 }
@@ -114,7 +120,7 @@ function generateLlmsTxt() {
     lines.push('## Key Publications & Pre-prints');
     for (const pub of publications) {
         if (pub.show_on_website !== false) {
-            const authorsStr = (pub.authors || []).join(', ');
+            const authorsStr = formatAuthors(pub);
             const venueStr = pub.conference || pub.type || '';
             const badgeStr = pub.badge ? ` **[${pub.badge}]**` : '';
             const linksStr = pub.links ? Object.entries(pub.links).map(([k, v]) => `[${k}](${v})`).join(' | ') : '';
@@ -268,7 +274,7 @@ function generateLlmsFullTxt() {
     lines.push('## Publications & Pre-prints');
     for (const pub of publications) {
         lines.push(`### ${cleanText(pub.title)}`);
-        lines.push(`- **Authors**: ${(pub.authors || []).join(', ')}`);
+        lines.push(`- **Authors**: ${formatAuthors(pub)}`);
         if (pub.conference) lines.push(`- **Venue**: ${pub.conference}`);
         if (pub.badge) lines.push(`- **Recognition**: ${pub.badge}`);
         if (pub.description) lines.push(`- **Abstract / Summary**: ${cleanText(pub.description)}`);

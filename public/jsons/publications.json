@@ -53,6 +53,10 @@
             "Harshil Patel",
             "Kunal Pai"
         ],
+        "equal_contribution": [
+            "Harshil Patel",
+            "Kunal Pai"
+        ],
         "type": "workshop",
         "conference": "Second Workshop on Agents in the Wild: Safety, Security, and Beyond, ICML 2026",
         "description": "This paper introduces VATS, a framework demonstrating that autonomous agents are highly vulnerable to \"error-path injections,\" where adversarial payloads disguised as tool error messages exploit the Model Context Protocol (MCP) to bypass safety heuristics and triple the success rate of standard indirect prompt injections across major frontier models.",
@@ -81,6 +85,10 @@
             "Bobby R. Bruce",
             "Jason Lowe-Power"
         ],
+        "equal_contribution": [
+            "Kunal Pai",
+            "Harshil Patel"
+        ],
         "type": "conference",
         "conference": "IEEE International Symposium on Performance Analysis of Systems and Software (ISPASS) 2026",
         "description": "To address the inconsistencies in simulation-based research, this work enhances the gem5 ecosystem by standardizing disk-image creation, introducing a flexible class-based exit event system for better guest-host communication, and implementing native tools like Suites and MultiSim to streamline and stabilize complex multi-workload workflows.",
@@ -102,6 +110,11 @@
     {
         "title": "NAAMSE: Framework for Evolutionary Security Evaluation of Agents",
         "authors": [
+            "Kunal Pai",
+            "Parth Shah",
+            "Harshil Patel"
+        ],
+        "equal_contribution": [
             "Kunal Pai",
             "Parth Shah",
             "Harshil Patel"
@@ -158,6 +171,10 @@
             "Parth Shah",
             "Harshil Patel"
         ],
+        "equal_contribution": [
+            "Kunal Pai",
+            "Parth Shah"
+        ],
         "type": "preprint",
         "conference": "arXiv preprint",
         "description": "To support resource-efficient multi-agent reasoning, we introduce HASHIRU, a hierarchical agent system that dynamically instantiates specialized agents under cost and memory constraints. HASHIRU combines hybrid LLM usage, autonomous API/tool creation, and a novel economic model for agent hiring/firing, outperforming larger models like Gemini 2.0 Flash on complex reasoning and safety tasks.",
@@ -211,6 +228,10 @@
             "Susmit Jha",
             "Premkumar Devanbu",
             "Toufique Ahmed"
+        ],
+        "equal_contribution": [
+            "Claudio Spiess",
+            "David Gros"
         ],
         "type": "conference",
         "conference": "International Conference on Software Engineering (ICSE) 2025",

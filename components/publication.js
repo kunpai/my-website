@@ -701,11 +701,13 @@ function PublicationTile({ publication, name }) {
                             {
                                 publication.authors.map((author, index) => {
                                     const isMe = author.includes(name.split(" ")[0]);
+                                    const isEqual = (publication.equal_contribution || []).includes(author);
                                     return (
                                         <span key={index}>
                                             <span style={{ textDecoration: isMe ? "underline" : "none", fontWeight: isMe ? "bold" : "normal" }}>
                                                 {author}
                                             </span>
+                                            {isEqual ? <sup>*</sup> : null}
                                             {index < publication.authors.length - 1 ? ", " : ""}
                                         </span>
                                     );
@@ -713,6 +715,9 @@ function PublicationTile({ publication, name }) {
                             }
                         </span>
                     </i>
+                    {publication.equal_contribution?.length > 0 && (
+                        <small className="text-muted">(* denotes equal contribution)</small>
+                    )}
                 </Row>
                 <Row>
                     <b>
