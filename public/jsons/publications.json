@@ -1,5 +1,27 @@
 [
     {
+        "title": "VATS: Exploiting Implicit Authority in Error-Path Injection via Systematic Mutation",
+        "authors": [
+            "Harshil Patel",
+            "Kunal Pai"
+        ],
+        "equal_contribution": [
+            "Harshil Patel",
+            "Kunal Pai"
+        ],
+        "type": "preprint",
+        "conference": "arXiv preprint",
+        "description": "As the Model Context Protocol (MCP) standardizes tool-calling for autonomous agents, it introduces a critical, unexamined attack surface: the error-handling loop. We hypothesize that tool error messages possess implicit authority, triggering corrective reasoning modes that bypass standard safety heuristics.",
+        "tags": [],
+        "links": {
+            "View Pre-Print": "https://arxiv.org/abs/2606.07992"
+        },
+        "bibtex": "@misc{patel2026vatsexploitingimplicitauthority,\n      title={VATS: Exploiting Implicit Authority in Error-Path Injection via Systematic Mutation}, \n      author={Harshil Patel and Kunal Pai},\n      year={2026},\n      eprint={2606.07992},\n      archivePrefix={arXiv},\n      primaryClass={cs.AI},\n      url={https://arxiv.org/abs/2606.07992}, \n}",
+        "show_on_website": true,
+        "show_in_resume": false,
+        "show_in_resume_short": false
+    },
+    {
         "title": "Cross-Layer Characterization and AI-Assisted Diagnosis of C-to-Rust Performance",
         "authors": [
             "Dalton Davis",
