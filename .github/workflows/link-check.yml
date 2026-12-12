@@ -35,6 +35,7 @@ jobs:
             --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
             --exclude "linkedin\.com"
             --exclude "localhost"
+            --base-url https://www.kunpai.space
             'public/jsons/*.json'
             'public/blogs/*.md'
             'public/about.md'
