@@ -537,6 +537,9 @@ export default function Publication({ searchQuery, hideGraph = false, defaultTyp
                     <h1 className="mb-0" id="publications">
                         Publications
                     </h1>
+                    {publications.some(p => p.equal_contribution?.length > 0) && (
+                        <small className="text-muted">* denotes equal contribution</small>
+                    )}
                 </Col>
                 
                 {/* View Mode Switcher */}
@@ -715,9 +718,6 @@ function PublicationTile({ publication, name }) {
                             }
                         </span>
                     </i>
-                    {publication.equal_contribution?.length > 0 && (
-                        <small className="text-muted">(* denotes equal contribution)</small>
-                    )}
                 </Row>
                 <Row>
                     <b>
