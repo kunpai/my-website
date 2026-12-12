@@ -130,14 +130,14 @@ def short_authors(authors: List[str], names: Set[str], limit: int = 6) -> str:
     return f"{', '.join(authors[:3])}, et al. ({len(authors)} authors{where})"
 
 
-def check_new_papers(pubs: List[dict], ignored: Set[str]) -> List[str]:
+def check_new_papers(pubs: List[dict], ignored: Set[str]) -> List[dict]:
     """arXiv papers listing the owner as an author that the site does not mention."""
     known = set().union(*(ids_in(p) for p in pubs)) | ignored
     known_titles = {norm_title(p["title"]) for p in pubs}
     names = owner_names(pubs)
     query = " OR ".join(f'au:"{n}"' for n in sorted(names))
     feed = fetch({"search_query": query, "max_results": "50", "sortBy": "submittedDate"})
-    lines = []
+    papers = []
     for entry in feed.findall("a:entry", NS):
         aid = entry_id(entry)
         title = text(entry, "a:title")
@@ -146,13 +146,26 @@ def check_new_papers(pubs: List[dict], ignored: Set[str]) -> List[str]:
             continue
         if not any(a in names for a in authors):
             continue  # the API's author search is fuzzy; require an exact name match
-        lines.append(f"- **{title}** ([{aid}](https://arxiv.org/abs/{aid})), {short_authors(authors, names)}")
-    return lines
+        papers.append({"id": aid, "title": title, "authors": authors,
+                       "abstract": text(entry, "a:summary"), "byline": short_authors(authors, names)})
+    return papers
 
 
 def main() -> int:
+    """Usage: check_arxiv.py [REPORT.md] [--drafts DRAFTS.json]
+
+    With --drafts, new papers go to DRAFTS.json (for draft_publication.py and a
+    PR) instead of the Markdown report, which then only lists published preprints.
+    """
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+    args = sys.argv[1:]
+    drafts_path = None
+    if "--drafts" in args:
+        i = args.index("--drafts")
+        drafts_path = Path(args[i + 1])
+        del args[i:i + 2]
+    out_path = Path(args[0]) if args else None
+
     pubs = json.loads(PUBS_PATH.read_text())
     ignored = set()
     if IGNORE_PATH.exists():
@@ -163,11 +176,16 @@ def main() -> int:
     if published:
         sections.append("### Preprints that look published\nUpdate `type`, `conference` and the links in `publications.json`.\n\n" + "\n".join(published))
     new = check_new_papers(pubs, ignored)
-    if new:
-        sections.append("### arXiv papers not on the site\nAdd them to `publications.json`, or list the id in `scripts/arxiv_ignore.txt` if they are not yours.\n\n" + "\n".join(new))
+    if drafts_path:
+        drafts_path.write_text(json.dumps(new, indent=2, ensure_ascii=False))
+    elif new:
+        lines = [f"- **{p['title']}** ([{p['id']}](https://arxiv.org/abs/{p['id']})), {p['byline']}" for p in new]
+        sections.append("### arXiv papers not on the site\nAdd them to `publications.json`, or list the id in `scripts/arxiv_ignore.txt` if they are not yours.\n\n" + "\n".join(lines))
 
     report = "\n\n".join(sections)
     logger.info(report or "Nothing to report.")
+    if new:
+        logger.info("New papers: %s", ", ".join(p["id"] for p in new))
     if out_path:
         out_path.write_text(report)
     return 0

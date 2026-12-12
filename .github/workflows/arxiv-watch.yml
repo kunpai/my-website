@@ -1,16 +1,19 @@
 name: Weekly Publication Watch
 
 # Looks for preprints on the site that have since been published (Crossref /
-# arXiv journal ref) and for arXiv papers by the site owner that are missing
-# from publications.json. Keeps a single issue up to date; never edits files.
+# arXiv journal ref) and keeps a single issue about them up to date. arXiv
+# papers by the site owner that are missing from publications.json get drafted
+# entries on the bot/new-publications branch and a PR for review; nothing is
+# ever committed to main.
 on:
   schedule:
     - cron: '0 15 * * 3'  # Wednesdays 15:00 UTC
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write       # push the bot/new-publications branch (never main)
   issues: write
+  pull-requests: write
 
 concurrency:
   group: arxiv-watch
@@ -26,8 +29,15 @@ jobs:
         with:
           python-version: '3.11'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pdftotext (for equal-contribution detection)
+        run: sudo apt-get install -y poppler-utils
+
       - name: Check arXiv and Crossref
-        run: python3 scripts/check_arxiv.py report.md
+        run: python3 scripts/check_arxiv.py report.md --drafts drafts.json
 
       - name: Open, update or close the issue
         env:
@@ -52,4 +62,52 @@ jobs:
             gh issue close "$num" --comment "Nothing left to update as of $(date -u +%F). Closing."
           else
             echo "Nothing to report."
+          fi
+
+      - name: Draft entries for new papers and open a PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: bot/new-publications
+          PR_TITLE: Draft publication entries for new arXiv papers
+          FALLBACK_TITLE: New arXiv papers drafted, open the PR
+        run: |
+          count=$(python3 -c 'import json; print(len(json.load(open("drafts.json"))))')
+          if [ "$count" = "0" ]; then
+            echo "No new papers."
+            exit 0
+          fi
+          # Do not overwrite a draft PR that is still open: it may hold your edits.
+          open_pr=$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')
+          if [ -n "$open_pr" ]; then
+            echo "Draft PR #$open_pr is still open; finish it first. Newer papers are drafted after it merges."
+            exit 0
+          fi
+
+          python3 scripts/draft_publication.py drafts.json pr_body.md
+          node scripts/validate_publications.js
+
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git checkout -B "$BRANCH"
+          git add public/jsons/publications.json
+          git commit -m "feat(publications): draft entries for new arXiv papers"
+          git push -f origin "$BRANCH"
+
+          if gh pr create --head "$BRANCH" --base main --title "$PR_TITLE" --body-file pr_body.md; then
+            exit 0
+          fi
+          # Repo setting "Allow GitHub Actions to create pull requests" is off:
+          # fall back to an issue with a one-click link to open the PR.
+          {
+            echo "Draft entries are ready on the \`$BRANCH\` branch."
+            echo "[Open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH?expand=1) to review and merge them."
+            echo
+            cat pr_body.md
+          } > fallback.md
+          num=$(gh issue list --state open --search "in:title \"$FALLBACK_TITLE\"" --json number,title \
+                  --jq "map(select(.title == env.FALLBACK_TITLE)) | .[0].number // empty")
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file fallback.md
+          else
+            gh issue create --title "$FALLBACK_TITLE" --body-file fallback.md
           fi
