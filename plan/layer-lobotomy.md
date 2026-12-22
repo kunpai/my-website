@@ -214,3 +214,16 @@ the public files, rebuild, and diff. Every other route must be unchanged. A
 - Route: `/projects/layer-lobotomy`, linked from the Projects page (2026-12-22).
 - Phones and tablets: not supported, blocked with a message (2026-12-22).
 - Open: HF repo name for the converted weights (asked in Phase 2, before any upload).
+
+## Phase 2 outcome (2026-12-22)
+
+- Rulings made during Phase 2:
+  - Upstream `quantized_gemma3.rs` uses SiLU; Gemma 3 uses tanh-GELU. Fixed (SiLU: 0/48 fixtures; fixed: 48/48).
+  - Candle's Q8_0 matmul takes different algorithms on aarch64 (repacked) and wasm32 (int8
+    activations). Logits differed by up to 2.8. Replaced with an own Q8_0 x f32 kernel with a
+    fixed summation order (+ explicit simd128 version with the same order). More accurate too.
+  - Attention, softmax, GELU, rope use own fixed-order code + `libm`. Result: WASM and native
+    logits bit-identical.
+  - Q8_0 is the only quant type on the deterministic path, so the shipped model is Q8_0.
+  - Tokenizer parsed before weights: WASM peak 515 -> 413 MB.
+- Shipped files: model Q8_0 without tokenizer metadata (285.0 MB) + tokenizer.json.gz (5.4 MB).

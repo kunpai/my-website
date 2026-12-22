@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Layer Lobotomy: WASM bench</title>
+<style>body{font:14px/1.4 system-ui,sans-serif;max-width:860px;margin:24px auto;padding:0 12px}
+pre{background:#f4f4f5;padding:10px;white-space:pre-wrap}button{font-size:15px;padding:6px 14px}</style></head>
+<body>
+<h1>Layer Lobotomy: bare WASM bench</h1>
+<p>Query params: <code>?model=URL&amp;tok=URL(.json or .json.gz)&amp;n=60</code>. Single thread, WASM SIMD, main thread.</p>
+<button id="go">Run bench</button>
+<pre id="log"></pre>
+<script type="module" src="./bench.js"></script>
+</body></html>

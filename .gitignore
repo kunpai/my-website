@@ -57,3 +57,4 @@ lab/layer-lobotomy/**/target/
 lab/layer-lobotomy/**/.pytest_cache/
 *.gguf
 *.safetensors
+lab/layer-lobotomy/**/pkg/
