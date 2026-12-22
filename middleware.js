@@ -28,6 +28,7 @@ export function middleware(request) {
         pathname.startsWith('/images') ||
         pathname.startsWith('/assets') ||
         pathname.startsWith('/jsons') ||
+        pathname.startsWith('/layer-lobotomy-wasm') ||
         pathname.endsWith('.pdf') ||
         pathname.endsWith('.jpeg') ||
         pathname.endsWith('.jpg') ||

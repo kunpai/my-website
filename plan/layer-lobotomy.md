@@ -227,3 +227,13 @@ the public files, rebuild, and diff. Every other route must be unchanged. A
   - Q8_0 is the only quant type on the deterministic path, so the shipped model is Q8_0.
   - Tokenizer parsed before weights: WASM peak 515 -> 413 MB.
 - Shipped files: model Q8_0 without tokenizer metadata (285.0 MB) + tokenizer.json.gz (5.4 MB).
+
+## Phase 3 outcome (2026-12-22)
+
+- Weights uploaded (approved) to guineapig/gemma-3-270m-it-layer-lobotomy-GGUF @ c2801d7, with NOTICE,
+  modification notice and use restrictions in the model card.
+- Presets rechecked on Q8_0: L0=0 France, L8=2 maths, L13=0 penguins, L16=-1 red fruits.
+  (Phase 1's "12 + 7 = 17" from removing L11 does not survive quantization.)
+- Rulings: project entry placed 3rd (after NAAMSE, HASHIRU) because the homepage lists recent
+  projects; its text adds 0.4 kB of JSON to / and /projects, no code. Incognito windows refuse
+  the 285 MB cache entry, so they download again each visit (the page falls back silently).
