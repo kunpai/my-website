@@ -49,3 +49,11 @@ Claude outputs/
 
 # python
 __pycache__/
+
+# Layer Lobotomy lab: never commit environments, build output or weights
+lab/layer-lobotomy/**/.venv/
+lab/layer-lobotomy/**/outputs/
+lab/layer-lobotomy/**/target/
+lab/layer-lobotomy/**/.pytest_cache/
+*.gguf
+*.safetensors
