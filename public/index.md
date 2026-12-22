@@ -117,6 +117,12 @@ Engineered autonomous generation of tools and APIs for task execution.
 Developed a robust evaluation framework for agent performance across complex, multi-step tasks.
   Links: [GitHub](https://github.com/HASHIRU-AI/HASHIRU) | [Paper](https://arxiv.org/pdf/2506.04255) | [Live Demo](https://helloparthshah-hashiruai.hf.space/login-page/)
 
+- **Layer Lobotomy** (Rust, WebAssembly, LLMs, Next.js) [Dec 2026 – Dec 2026]
+  Browser toy that breaks Gemma 3 270M one transformer layer at a time, with a gate per layer (remove, overdrive or invert) and normal vs. broken output side by side.
+Inference is Rust (a modified Candle Gemma 3) compiled to WebAssembly with SIMD, running single-threaded in a Web Worker; nothing leaves the browser.
+Wrote a deterministic Q8_0 matmul and attention path so the WASM build's logits are bit-identical to native Rust, and verified the gated model token-for-token against a PyTorch reference.
+  Links: [Live Demo](/projects/layer-lobotomy) | [Weights](https://huggingface.co/guineapig/gemma-3-270m-it-layer-lobotomy-GGUF)
+
 - **MARS: Multi-Agent Review System for Academic Papers** (Python, LLMs, Multi-Agent Systems) [January 2025 – March 2025]
   Built a multi-agent LLM pipeline that simulates peer review with specialized agents for novelty, grammar, and critical questioning.
 Achieved high accuracy on ICLR 2023 reviews, outperforming o3-mini and NotebookLM baselines.

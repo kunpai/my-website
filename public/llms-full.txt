@@ -322,6 +322,14 @@ Developed a robust evaluation framework for agent performance across complex, mu
 - **Collaborators**: [Parth Shah](https://helloparthshah.vercel.app/), [Harshil Patel](https://harshilpatel.vercel.app/)
 - **Links**: [GitHub](https://github.com/HASHIRU-AI/HASHIRU) | [Paper](https://arxiv.org/pdf/2506.04255) | [Live Demo](https://helloparthshah-hashiruai.hf.space/login-page/)
 
+### Layer Lobotomy
+- **Timeline**: Dec 2026 – Dec 2026
+- **Technologies**: Rust, WebAssembly, LLMs, Next.js
+- **Summary**: Browser toy that breaks Gemma 3 270M one transformer layer at a time, with a gate per layer (remove, overdrive or invert) and normal vs. broken output side by side.
+Inference is Rust (a modified Candle Gemma 3) compiled to WebAssembly with SIMD, running single-threaded in a Web Worker; nothing leaves the browser.
+Wrote a deterministic Q8_0 matmul and attention path so the WASM build's logits are bit-identical to native Rust, and verified the gated model token-for-token against a PyTorch reference.
+- **Links**: [Live Demo](/projects/layer-lobotomy) | [Weights](https://huggingface.co/guineapig/gemma-3-270m-it-layer-lobotomy-GGUF)
+
 ### SuperNOVA: Superconducting Graph Accelerator in gem5
 - **Timeline**: January 2024 – March 2026
 - **Technologies**: C++, Python, gem5, Hardware Simulation
