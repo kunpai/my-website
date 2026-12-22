@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["lobotomy-core", "lobotomy-wasm"]
+
+[workspace.dependencies]
+candle-core = "=0.11.1"
+candle-nn = "=0.11.1"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokenizers = { version = "0.23.1", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+
+[profile.test]
+opt-level = 3

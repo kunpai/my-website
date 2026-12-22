@@ -82,6 +82,26 @@
         ]
     },
     {
+        "title": "Layer Lobotomy",
+        "start": "Dec 2026",
+        "end": "Dec 2026",
+        "description": "Browser toy that breaks Gemma 3 270M one transformer layer at a time, with a gate per layer (remove, overdrive or invert) and normal vs. broken output side by side.\nInference is Rust (a modified Candle Gemma 3) compiled to WebAssembly with SIMD, running single-threaded in a Web Worker; nothing leaves the browser.\nWrote a deterministic Q8_0 matmul and attention path so the WASM build's logits are bit-identical to native Rust, and verified the gated model token-for-token against a PyTorch reference.",
+        "skills": [
+            "Rust",
+            "WebAssembly",
+            "LLMs",
+            "Next.js"
+        ],
+        "links": {
+            "Live Demo": "/projects/layer-lobotomy",
+            "Weights": "https://huggingface.co/guineapig/gemma-3-270m-it-layer-lobotomy-GGUF"
+        },
+        "image": "/images/layer-lobotomy.svg",
+        "show_on_website": true,
+        "show_in_resume": false,
+        "show_in_resume_short": false
+    },
+    {
         "title": "SuperNOVA: Superconducting Graph Accelerator in gem5",
         "start": "January 2024",
         "end": "March 2026",

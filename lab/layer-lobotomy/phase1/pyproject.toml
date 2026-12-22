@@ -1,0 +1,12 @@
+[project]
+name = "phase1"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.16.0",
+    "pytest>=9.2.0",
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
+[tool.pytest.ini_options]
+pythonpath = ["."]
