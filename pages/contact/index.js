@@ -9,7 +9,7 @@ export default function ContactForm() {
     message: '',
   });
 
-  const recipientEmail = config.email || process.env.CONFIG?.email || '';
+  const recipientEmail = config.email || '';
 
   function handleChange(e) {
     const { name, value } = e.target;
