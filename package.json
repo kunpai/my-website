@@ -30,7 +30,6 @@
     "html-react-parser": "^6.1.12",
     "next": "^16.5.1",
     "next-sitemap": "^4.2.3",
-    "nodemailer": "^6.9.3",
     "parse-md": "^3.0.3",
     "raw-loader": "^4.0.2",
     "react": "^19.3.1",
