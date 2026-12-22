@@ -61,6 +61,8 @@ export default function BlogTile({ blog }) {
                                 <ReactMarkdown
                                     remarkPlugins={[remarkGfm, remarkToc, remarkFrontmatter, remarkSlug]}
                                     rehypePlugins={[rehypeHighlight, { ignoreMissing: true }, rehypeSlug, rehypeRaw]}
+                                    // The whole tile is a link; nested <a> tags break hydration.
+                                    components={{ a: ({ children }) => <span>{children}</span> }}
                                 >
                                     {blog.content}
                                 </ReactMarkdown>
