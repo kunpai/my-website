@@ -1,33 +1,27 @@
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import siteConfig from '@/website.config.json';
 
 export const config = {
-  runtime: 'edge',
+  // Leave room for the relevance check plus a streamed answer.
+  maxDuration: 60,
 };
 
-export default async function handler(req) {
+export default async function handler(req, res) {
   if (siteConfig.enableChatbot === false) {
-    return new Response(JSON.stringify({ error: 'Chatbot is disabled' }), {
-      status: 403,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return res.status(403).json({ error: 'Chatbot is disabled' });
   }
 
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
-      status: 405,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    return res.status(405).json({ error: 'Method not allowed' });
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages } = req.body;
     const name = siteConfig.name || "";
 
     if (!Array.isArray(messages)) {
-      return new Response(JSON.stringify({ error: 'Invalid messages format' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return res.status(400).json({ error: 'Invalid messages format' });
     }
 
     // Guard to ensure the query is related to the portfolio, skills, or experience
@@ -37,10 +31,7 @@ export default async function handler(req) {
 
     const apiKey = process.env.NVIDIA_API_KEY;
     if (!apiKey) {
-      return new Response(JSON.stringify({ error: 'NVIDIA API key not configured' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return res.status(500).json({ error: 'NVIDIA API key not configured' });
     }
 
     const query = lastUserMessage.toLowerCase();
@@ -105,15 +96,9 @@ export default async function handler(req) {
     }
 
     if (verdict.toUpperCase().includes('VERDICT: NO')) {
-      return new Response(
-        JSON.stringify({ 
-          error: `I can only answer questions related to ${name}'s portfolio, research, experience, or skills. Please ask a relevant question!` 
-        }), 
-        {
-          status: 400,
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
+      return res.status(400).json({
+        error: `I can only answer questions related to ${name}'s portfolio, research, experience, or skills. Please ask a relevant question!`,
+      });
     }
 
     const response = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
@@ -133,24 +118,22 @@ export default async function handler(req) {
 
     if (!response.ok) {
       const errorText = await response.text();
-      return new Response(JSON.stringify({ error: `NVIDIA API error: ${errorText}` }), {
-        status: response.status,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return res.status(response.status).json({ error: `NVIDIA API error: ${errorText}` });
     }
 
-    // Return the response body directly to stream it to the client
-    return new Response(response.body, {
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache, no-transform',
-        'Connection': 'keep-alive',
-      },
+    // Stream the upstream body to the client as it arrives
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive',
     });
+    await pipeline(Readable.fromWeb(response.body), res);
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    // Mid-stream failure or client disconnect: too late to send a JSON error
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    return res.status(500).json({ error: error.message });
   }
 }
