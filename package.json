@@ -21,7 +21,7 @@
   "dependencies": {
     "@vercel/analytics": "^1.0.1",
     "bootstrap": "^5.3.9",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.1",
     "fs": "^0.0.1-security",
     "github-markdown-css": "^5.9.0",
