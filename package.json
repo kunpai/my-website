@@ -45,7 +45,7 @@
     "remark-frontmatter": "^4.0.1",
     "remark-gfm": "^3.0.1",
     "remark-html": "^16.0.1",
-    "remark-slug": "^7.0.1",
+    "remark-slug": "^8.0.0",
     "remark-toc": "^8.0.1",
     "split-type": "^0.3.4",
     "styled-components": "^6.7.0"
