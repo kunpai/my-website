@@ -26,12 +26,13 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           # 403/429: publishers (IEEE, ACM, OpenReview) block bots; that is not a dead link.
+          # 503: the site is temporarily down (e.g. a nature.com outage), not a dead link.
           args: >-
             --no-progress
             --max-retries 3
             --retry-wait-time 10
             --timeout 30
-            --accept 200..=299,403,429
+            --accept 200..=299,403,429,503
             --user-agent "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
             --exclude "linkedin\.com"
             --exclude "localhost"
