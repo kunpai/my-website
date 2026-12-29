@@ -4,7 +4,6 @@ import remarkGfm from 'remark-gfm'
 import remarkToc from 'remark-toc'
 import rehypeSlug from 'rehype-slug'
 import rehypeRaw from 'rehype-raw'
-import remarkSlug from "remark-slug";
 import remarkFrontmatter from 'remark-frontmatter';
 import Head from 'next/head';
 import Metadata from '@/components/metadata'
@@ -66,7 +65,7 @@ export default function Page({ blog }) {
             <Container style={{ width: '85%' }}>
                 <ReactMarkdown
                     className="markdown-body"
-                    remarkPlugins={[remarkGfm, remarkToc, remarkFrontmatter, remarkSlug]}
+                    remarkPlugins={[remarkGfm, remarkToc, remarkFrontmatter]}
                     rehypePlugins={[[rehypeHighlight, { ignoreMissing: true }], rehypeSlug, rehypeRaw]}
                 >
                     {content}

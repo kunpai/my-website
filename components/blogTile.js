@@ -7,7 +7,6 @@ import remarkGfm from 'remark-gfm'
 import remarkToc from 'remark-toc'
 import rehypeSlug from 'rehype-slug'
 import rehypeRaw from 'rehype-raw'
-import remarkSlug from "remark-slug";
 import remarkFrontmatter from 'remark-frontmatter';
 import placeholder from "/public/images/placeholder.png"
 
@@ -59,7 +58,7 @@ export default function BlogTile({ blog }) {
                                     textOverflow: 'ellipsis',
                                 }}>
                                 <ReactMarkdown
-                                    remarkPlugins={[remarkGfm, remarkToc, remarkFrontmatter, remarkSlug]}
+                                    remarkPlugins={[remarkGfm, remarkToc, remarkFrontmatter]}
                                     rehypePlugins={[rehypeHighlight, { ignoreMissing: true }, rehypeSlug, rehypeRaw]}
                                     // The whole tile is a link; nested <a> tags break hydration.
                                     components={{ a: ({ children }) => <span>{children}</span> }}
